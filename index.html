@@ -415,17 +415,21 @@
   #logout { border-radius: 5px; padding: 10px 16px; background: var(--btn); color: #FFFFFF; border-color: var(--btn); }
   .confirm-modal { width: min(400px, 100%); text-align: center; padding-bottom: 26px; }
   .confirm-modal p { font-size: 19px; font-weight: 600; color: var(--accent); margin: 6px 0 24px; }
-  .confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .confirm-actions { display: flex; gap: 12px; justify-content: center; }
+  .confirm-actions button {
+    flex: 1 1 0; min-height: 52px;
+    padding: 12px 10px; font-size: 16px;
+  }
   .btn-danger {
-    background: #C62F2F;
-    border-color: rgba(179, 38, 30, .4);
+    background: #9E1B1B;
+    border-color: #9E1B1B;
     box-shadow: 0 10px 22px rgba(179, 38, 30, .28);
     border-radius: 12px; padding: 12px 30px;
   }
   .btn-danger:hover { box-shadow: 0 14px 28px rgba(179, 38, 30, .34); }
   .btn-regret {
-    background: #1E8A52;
-    border-color: rgba(30, 122, 76, .4);
+    background: #11663A;
+    border-color: #11663A;
     box-shadow: 0 10px 22px rgba(30, 122, 76, .28);
     border-radius: 12px; padding: 12px 30px;
   }
