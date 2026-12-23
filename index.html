@@ -27,6 +27,7 @@
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
 
+  html, body { overflow-x: clip; }
   body {
     margin: 0;
     background:
@@ -238,7 +239,14 @@
     transform: translateY(-50%) scale(.5);
     transition: opacity .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
   }
-  .delete-bubble svg { width: 24px; height: 24px; }
+  .delete-bubble svg { width: 24px; height: 24px; transition: opacity .15s ease; }
+  .delete-bubble.is-loading svg { opacity: 0; }
+  .delete-bubble.is-loading::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin: -9px 0 0 -9px;
+  }
   .delete-bubble:hover { transform: translateY(-50%) scale(1.08); }
   .task-wrap.shift-right .delete-bubble { right: auto; left: 16px; }
   .task-wrap.dragging .delete-bubble {
@@ -252,6 +260,25 @@
   }
   .task-wrap.revealed .task { transform: translateX(var(--shift, -88px)); }
   .task.sliding { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+  .task-wrap {
+    transition: height .5s cubic-bezier(.22, 1, .36, 1),
+                margin-bottom .5s cubic-bezier(.22, 1, .36, 1),
+                opacity .4s ease;
+  }
+  .task-wrap.removing {
+    opacity: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .task-wrap.removing .task {
+    transition: transform .5s cubic-bezier(.22, 1, .36, 1), opacity .4s ease;
+    transform: translateX(var(--exit, -110%));
+    opacity: 0;
+  }
+  .task-wrap.removing .delete-bubble {
+    opacity: 0;
+    transform: translateY(-50%) scale(.5);
+  }
   .check {
     width: 28px;
     height: 28px;
@@ -608,6 +635,29 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   });
 
   // ===== סימון, מחיקה =====
+  async function deleteTask(li, btn) {
+    const { error } = await withLoading(btn, () =>
+      sb.from("tasks").delete().eq("id", li.dataset.id));
+    if (error) {
+      say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
+      return;
+    }
+    // יציאה אלגנטית: הכרטיס גולש החוצה, המרחב מתכווץ, הבא עולה בעדינות
+    li.style.setProperty("--exit", li.classList.contains("shift-right") ? "110%" : "-110%");
+    li.style.height = li.offsetHeight + "px";
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        li.classList.add("removing");
+        li.style.height = "0px";
+        li.style.marginBottom = "0px";
+      });
+    });
+    setTimeout(() => {
+      li.remove();
+      els.empty.hidden = els.list.children.length > 0;
+    }, 540);
+  }
+
   els.list.addEventListener("click", async (e) => {
     const li = e.target.closest("li.task-wrap");
     if (!li) return;
@@ -625,20 +675,14 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
 
     const bubbleBtn = e.target.closest(".delete-bubble");
     if (bubbleBtn) {
-      const { error } = await withLoading(bubbleBtn, () =>
-        sb.from("tasks").delete().eq("id", id));
-      if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
-      await loadTasks();
+      await deleteTask(li, bubbleBtn);
       return;
     }
 
     const delBtn = e.target.closest(".del");
     if (delBtn) {
       if (!confirm("למחוק את המשימה?")) return;
-      const { error } = await withLoading(delBtn, () =>
-        sb.from("tasks").delete().eq("id", id));
-      if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
-      await loadTasks();
+      await deleteTask(li, delBtn);
     }
   });
   // ===== החלקה ימינה/שמאלה במשימות שעבר זמנן =====
