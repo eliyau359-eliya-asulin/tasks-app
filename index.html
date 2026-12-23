@@ -9,14 +9,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #F5F1E8;
-    --paper-2: #EDE7D9;
-    --ink: #1C2128;
-    --muted: #6B6F76;
-    --line: #D9D2C3;
-    --accent: #7A1F2B;   /* בורדו: הצבע היחיד שמסמן פעולה */
-    --done: #3E6B4F;
-    --error: #9B2C2C;
+    color-scheme: dark;
+    --paper: #000000;
+    --paper-2: #141414;
+    --ink: #F5F1E8;
+    --muted: #B8B2A6;
+    --line: #333333;
+    --accent: #A63A4A;   /* בורדו: הצבע היחיד שמסמן פעולה */
+    --done: #6FBF8F;
+    --error: #FF8A8A;
     --serif: "Frank Ruhl Libre", "David", serif;
     --sans: "Heebo", system-ui, sans-serif;
   }
@@ -116,14 +117,14 @@
 
   button {
     font: 500 15px var(--sans);
-    color: var(--paper);
+    color: #FFFFFF;
     background: var(--accent);
     border: 1px solid var(--accent);
     border-radius: 0;
     padding: 10px 20px;
     cursor: pointer;
   }
-  button:hover { background: #63181F; }
+  button:hover { background: #8A2F3D; }
   button.ghost {
     background: transparent;
     color: var(--ink);
