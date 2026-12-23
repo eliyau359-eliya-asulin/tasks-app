@@ -195,20 +195,63 @@
     margin: 0;
     padding: 0;
   }
+  .task-wrap {
+    position: relative;
+    margin-bottom: 14px;
+  }
   .task {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: auto 1fr auto;
     gap: 16px;
     align-items: start;
     padding: 18px 20px;
-    margin-bottom: 14px;
     background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line);
     border-radius: 20px;
     box-shadow: 0 10px 28px rgba(60, 45, 25, .07);
     transition: transform .18s ease, box-shadow .18s ease;
   }
-  .task:hover { transform: translateY(-1px); box-shadow: 0 16px 34px rgba(60, 45, 25, .10); }
+  .task:hover { box-shadow: 0 16px 34px rgba(60, 45, 25, .10); }
+
+  /* החלקה למחיקה במשימות שעבר זמנן */
+  .is-past .task { touch-action: pan-y; cursor: grab; will-change: transform; }
+  .is-past .task:active { cursor: grabbing; }
+  .is-past .time { color: var(--error); }
+  .swipe-hint { color: var(--muted); font-size: 13px; }
+  .delete-bubble {
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    z-index: 0;
+    width: 54px;
+    height: 54px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #D64545, #B3261E);
+    color: #FFFFFF;
+    box-shadow: 0 12px 26px rgba(179, 38, 30, .35);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%) scale(.5);
+    transition: opacity .25s ease, transform .25s cubic-bezier(.34, 1.56, .64, 1);
+  }
+  .delete-bubble svg { width: 24px; height: 24px; }
+  .delete-bubble:hover { transform: translateY(-50%) scale(1.08); }
+  .task-wrap.shift-right .delete-bubble { right: auto; left: 16px; }
+  .task-wrap.dragging .delete-bubble {
+    opacity: .9;
+    transform: translateY(-50%) scale(.9);
+  }
+  .task-wrap.revealed .delete-bubble {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(-50%) scale(1);
+  }
+  .task-wrap.revealed .task { transform: translateX(var(--shift, -88px)); }
+  .task.sliding { transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
   .check {
     width: 28px;
     height: 28px;
@@ -404,9 +447,20 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.empty.hidden = tasks.length > 0;
 
     for (const t of tasks) {
+      const past = new Date(t.due_at).getTime() < Date.now();
       const li = document.createElement("li");
-      li.className = "task" + (t.completed ? " is-done" : "");
+      li.className = "task-wrap" + (t.completed ? " is-done" : "") + (past ? " is-past" : "");
       li.dataset.id = t.id;
+      li.dataset.past = past ? "1" : "";
+
+      const card = document.createElement("div");
+      card.className = "task";
+
+      const bubble = document.createElement("button");
+      bubble.className = "delete-bubble";
+      bubble.type = "button";
+      bubble.setAttribute("aria-label", "מחק משימה");
+      bubble.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
 
       const check = document.createElement("button");
       check.className = "check";
@@ -428,6 +482,12 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       status.className = st.cls;
       status.textContent = st.text;
       meta.append(time, status);
+      if (past && !t.completed) {
+        const hint = document.createElement("span");
+        hint.className = "swipe-hint";
+        hint.textContent = "החלק למחיקה";
+        meta.append(hint);
+      }
 
       body.append(title, meta);
 
@@ -436,7 +496,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       del.type = "button";
       del.textContent = "מחק";
 
-      li.append(check, body, del);
+      card.append(check, body, del);
+      li.append(bubble, card);
       els.list.append(li);
     }
   }
@@ -548,7 +609,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
 
   // ===== סימון, מחיקה =====
   els.list.addEventListener("click", async (e) => {
-    const li = e.target.closest("li.task");
+    const li = e.target.closest("li.task-wrap");
     if (!li) return;
     const id = li.dataset.id;
 
@@ -562,6 +623,15 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       return;
     }
 
+    const bubbleBtn = e.target.closest(".delete-bubble");
+    if (bubbleBtn) {
+      const { error } = await withLoading(bubbleBtn, () =>
+        sb.from("tasks").delete().eq("id", id));
+      if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
+      await loadTasks();
+      return;
+    }
+
     const delBtn = e.target.closest(".del");
     if (delBtn) {
       if (!confirm("למחוק את המשימה?")) return;
@@ -570,6 +640,53 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
       await loadTasks();
     }
+  });
+  // ===== החלקה ימינה/שמאלה במשימות שעבר זמנן =====
+  let swipe = null;
+  els.list.addEventListener("pointerdown", (e) => {
+    const li = e.target.closest("li.task-wrap.is-past");
+    if (!li || e.target.closest("button")) return;
+    const card = li.querySelector(".task");
+    swipe = { li, card, startX: e.clientX, dx: 0, moved: false };
+    card.classList.remove("sliding");
+  });
+  els.list.addEventListener("pointermove", (e) => {
+    if (!swipe) return;
+    swipe.dx = e.clientX - swipe.startX;
+    if (Math.abs(swipe.dx) > 8) swipe.moved = true;
+    const base = swipe.li.classList.contains("revealed")
+      ? parseFloat(swipe.li.style.getPropertyValue("--shift")) || 0 : 0;
+    const x = Math.max(-110, Math.min(110, base + swipe.dx));
+    swipe.card.style.transform = `translateX(${x}px)`;
+    swipe.li.classList.toggle("dragging", Math.abs(x) > 24);
+    swipe.li.classList.toggle("shift-right", x > 0);
+  });
+  function endSwipe() {
+    if (!swipe) return;
+    const { li, card, dx, moved } = swipe;
+    swipe = null;
+    card.classList.add("sliding");
+    card.style.transform = "";
+    li.classList.remove("dragging");
+    if (!moved) return;
+    if (Math.abs(dx) > 56) {
+      // סגור בלונים אחרים ופתח את זה, בכיוון ההחלקה
+      els.list.querySelectorAll(".task-wrap.revealed").forEach((o) => {
+        if (o !== li) o.classList.remove("revealed");
+      });
+      li.style.setProperty("--shift", (dx > 0 ? 88 : -88) + "px");
+      li.classList.add("revealed");
+    } else {
+      li.classList.remove("revealed");
+    }
+  }
+  els.list.addEventListener("pointerup", endSwipe);
+  els.list.addEventListener("pointercancel", endSwipe);
+  // לחיצה מחוץ לכרטיס סוגרת בלון פתוח
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".task-wrap")) return;
+    els.list.querySelectorAll(".task-wrap.revealed")
+      .forEach((o) => o.classList.remove("revealed"));
   });
 </script>
 </body>
