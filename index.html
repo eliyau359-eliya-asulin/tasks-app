@@ -50,10 +50,6 @@
 
   /* כותרת */
   .top {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
     padding-bottom: 14px;
     border-bottom: 1px solid var(--line);
     box-shadow: 0 1px 0 rgba(46, 155, 230, .45);
@@ -69,11 +65,24 @@
     font: 700 26px/1.2 var(--serif);
     margin: 0 0 18px;
   }
-  #who {
-    color: var(--muted);
-    font-size: 14px;
-    overflow-wrap: anywhere;
+  .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
   }
+  #userbar { margin-top: 8px; }
+  #who {
+    display: block;
+    color: var(--muted);
+    font-size: 13px;
+    direction: ltr;
+    text-align: right;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #logout { flex: none; }
 
   /* כרטיס */
   .card {
@@ -531,15 +540,17 @@
 <main class="wrap">
 
   <header class="top">
-    <div class="top-start">
-      <button id="menuBtn" class="hamburger" type="button" aria-label="תפריט" aria-expanded="false">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-      </button>
-      <h1>משימות</h1>
+    <div class="top-row">
+      <div class="top-start">
+        <button id="menuBtn" class="hamburger" type="button" aria-label="תפריט" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <h1>משימות</h1>
+      </div>
+      <button id="logout" class="ghost" type="button" hidden>התנתק</button>
     </div>
     <div id="userbar" hidden>
       <span id="who"></span>
-      <button id="logout" class="ghost" type="button">התנתק</button>
     </div>
   </header>
 
@@ -851,6 +862,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.auth.hidden = logged;
     els.app.hidden = !logged;
     els.userbar.hidden = !logged;
+    els.logout.hidden = !logged;
     if (logged) {
       els.who.textContent = session.user.email;
       loadTasks();
