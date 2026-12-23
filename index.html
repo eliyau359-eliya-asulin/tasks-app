@@ -6,7 +6,7 @@
 <title>משימות</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
     color-scheme: light;
@@ -17,10 +17,11 @@
     --line: #D7E8F5;
     --accent: #0B3C6C;   /* כחול כהה: כותרות ופעולות */
     --accent-2: #2E9BE6; /* כחול בהיר: הדגשות */
+    --btn: #0E4D8C;      /* כחול עמוק אחיד לכל הכפתורים */
     --done: #2F6B4F;
     --error: #B3261E;
-    --serif: "Frank Ruhl Libre", "David", serif;
-    --sans: "Heebo", system-ui, sans-serif;
+    --serif: "Poppins", "Heebo", system-ui, sans-serif;
+    --sans: "Poppins", "Heebo", system-ui, sans-serif;
     --gold: #2E9BE6;
     --shadow: 0 18px 45px rgba(11, 60, 108, .12), 0 2px 8px rgba(11, 60, 108, .07);
   }
@@ -135,8 +136,8 @@
   button {
     font: 600 15px var(--sans);
     color: #FFFFFF;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
-    border: 1px solid rgba(11, 60, 108, .35);
+    background: var(--btn);
+    border: 1px solid var(--btn);
     border-radius: 999px;
     padding: 11px 24px;
     cursor: pointer;
@@ -234,7 +235,7 @@
     padding: 0;
     border: none;
     border-radius: 50%;
-    background: linear-gradient(145deg, #D64545, #B3261E);
+    background: #C62F2F;
     color: #FFFFFF;
     box-shadow: 0 12px 26px rgba(179, 38, 30, .35);
     opacity: 0;
@@ -351,7 +352,7 @@
   .hamburger {
     width: 46px; height: 46px; padding: 0;
     border-radius: 14px;
-    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    background: var(--btn);
     flex: none;
   }
   .hamburger svg { width: 22px; height: 22px; }
@@ -376,14 +377,14 @@
   .drawer h2 { color: #FFFFFF; font-size: 24px; margin-bottom: 22px; }
   .drawer-item {
     width: 100%; justify-content: flex-start;
-    background: rgba(255, 255, 255, .10);
-    border: 1px solid rgba(255, 255, 255, .22);
+    background: var(--btn);
+    border: 1px solid rgba(255, 255, 255, .35);
     box-shadow: none;
     border-radius: 16px;
     padding: 14px 16px;
     font-size: 16px;
   }
-  .drawer-item:hover { background: rgba(46, 155, 230, .35); box-shadow: none; }
+  .drawer-item:hover { background: #14609F; box-shadow: none; }
 
   /* חלון מיילים */
   .modal-overlay { z-index: 60; display: grid; place-items: center; padding: 18px; }
@@ -411,19 +412,19 @@
     font-size: 18px;
   }
   .modal-close:hover { background: #E3F1FC; box-shadow: none; }
-  #logout { border-radius: 5px; padding: 10px 16px; }
+  #logout { border-radius: 5px; padding: 10px 16px; background: var(--btn); color: #FFFFFF; border-color: var(--btn); }
   .confirm-modal { width: min(400px, 100%); text-align: center; padding-bottom: 26px; }
   .confirm-modal p { font-size: 19px; font-weight: 600; color: var(--accent); margin: 6px 0 24px; }
   .confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .btn-danger {
-    background: linear-gradient(135deg, #E5484D, #B3261E);
+    background: #C62F2F;
     border-color: rgba(179, 38, 30, .4);
     box-shadow: 0 10px 22px rgba(179, 38, 30, .28);
     border-radius: 12px; padding: 12px 30px;
   }
   .btn-danger:hover { box-shadow: 0 14px 28px rgba(179, 38, 30, .34); }
   .btn-regret {
-    background: linear-gradient(135deg, #35B26F, #1E7A4C);
+    background: #1E8A52;
     border-color: rgba(30, 122, 76, .4);
     box-shadow: 0 10px 22px rgba(30, 122, 76, .28);
     border-radius: 12px; padding: 12px 30px;
