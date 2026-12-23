@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>משימות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F5F1E8;
+    --paper-2: #EDE7D9;
+    --ink: #1C2128;
+    --muted: #6B6F76;
+    --line: #D9D2C3;
+    --accent: #7A1F2B;   /* בורדו: הצבע היחיד שמסמן פעולה */
+    --done: #3E6B4F;
+    --error: #9B2C2C;
+    --serif: "Frank Ruhl Libre", "David", serif;
+    --sans: "Heebo", system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.6 var(--sans);
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 20px 64px;
+  }
+
+  /* כותרת */
+  .top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--ink);
+    margin-bottom: 28px;
+  }
+  h1 {
+    font: 700 40px/1 var(--serif);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font: 700 26px/1.2 var(--serif);
+    margin: 0 0 18px;
+  }
+  #who {
+    color: var(--muted);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  /* כרטיס */
+  .card {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    padding: 22px;
+    margin-bottom: 28px;
+  }
+
+  label {
+    display: grid;
+    gap: 6px;
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  input {
+    font: 400 16px var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: 10px 12px;
+    width: 100%;
+  }
+  textarea {
+    font: 400 16px var(--sans);
+    color: var(--ink);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 0;
+    padding: 10px 12px;
+    width: 100%;
+    resize: vertical;
+  }
+  input:focus-visible,
+  textarea:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: end;
+    flex-wrap: wrap;
+  }
+  .row label { flex: 1 1 200px; margin-bottom: 0; }
+
+  button {
+    font: 500 15px var(--sans);
+    color: var(--paper);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 0;
+    padding: 10px 20px;
+    cursor: pointer;
+  }
+  button:hover { background: #63181F; }
+  button.ghost {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--line);
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+  button.ghost:hover { background: var(--paper); }
+  button.link {
+    background: none;
+    border: none;
+    color: var(--accent);
+    padding: 0;
+    margin-top: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 14px;
+  }
+  button.link:hover { background: none; }
+
+  .msg {
+    min-height: 1.4em;
+    margin: 12px 0 0;
+    font-size: 14px;
+    color: var(--done);
+  }
+  .msg.error { color: var(--error); }
+
+  /* רשימה */
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .task {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: start;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .check {
+    width: 26px;
+    height: 26px;
+    margin-top: 4px;
+    padding: 0;
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+  }
+  .check:hover { background: var(--paper); }
+  .is-done .check {
+    background: var(--done);
+    border-color: var(--done);
+  }
+  .is-done .check::after {
+    content: "";
+    width: 8px;
+    height: 4px;
+    border-left: 2px solid var(--paper);
+    border-bottom: 2px solid var(--paper);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+
+  .title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .is-done .title {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1px;
+  }
+  .meta {
+    margin: 4px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .time {
+    font: 700 15px var(--serif);
+    color: var(--ink);
+  }
+  .status-sent { color: var(--accent); }
+  .status-done { color: var(--done); }
+
+  .del {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 6px 4px;
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .del:hover { background: none; color: var(--error); }
+
+  .empty {
+    font: 400 20px/1.5 var(--serif);
+    color: var(--muted);
+    text-align: center;
+    padding: 48px 0;
+  }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 34px; }
+    .task { gap: 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="top">
+    <h1>משימות</h1>
+    <div id="userbar" hidden>
+      <span id="who"></span>
+      <button id="logout" class="ghost" type="button">התנתק</button>
+    </div>
+  </header>
+
+  <section id="auth" class="card" hidden>
+    <h2 id="authTitle">כניסה</h2>
+    <form id="authForm">
+      <label>אימייל
+        <input type="email" name="email" required autocomplete="email" dir="ltr">
+      </label>
+      <label>סיסמה (לפחות 6 תווים)
+        <input type="password" name="password" required minlength="6" autocomplete="current-password" dir="ltr">
+      </label>
+      <button type="submit" id="authSubmit">היכנס</button>
+    </form>
+    <button type="button" id="toggleAuth" class="link">אין לך חשבון? הירשם</button>
+    <p id="authMsg" class="msg" role="alert"></p>
+  </section>
+
+  <section id="app" hidden>
+    <form id="taskForm" class="card">
+      <label>ההודעה שתישלח בוואטסאפ
+        <textarea name="title" required maxlength="500" rows="4" placeholder="לדוגמה: להתקשר לספק ולאשר את ההזמנה"></textarea>
+      </label>
+      <div class="row">
+        <label>תאריך ושעה
+          <input type="datetime-local" name="due" required>
+        </label>
+        <button type="submit">שמור</button>
+      </div>
+      <p id="formMsg" class="msg" role="alert"></p>
+    </form>
+
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden>אין משימות עדיין.<br>כתוב משימה למעלה כדי להתחיל.</p>
+  </section>
+
+</main>
+
+<script type="module">
+  import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
+
+  // ===== הגדרות: Muse ימלא את שני הערכים האלה, או תמלא אותם ידנית =====
+const SUPABASE_URL = "https://hpwlvmiuyrmxigwdgfnq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu";
+  // ======================================================================
+
+  const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    auth: $("auth"), app: $("app"), userbar: $("userbar"), who: $("who"),
+    authForm: $("authForm"), authTitle: $("authTitle"), authSubmit: $("authSubmit"),
+    toggleAuth: $("toggleAuth"), authMsg: $("authMsg"),
+    taskForm: $("taskForm"), formMsg: $("formMsg"),
+    list: $("list"), empty: $("empty"), logout: $("logout"),
+  };
+
+  let mode = "login";
+
+  function say(el, text, isError = false) {
+    el.textContent = text;
+    el.classList.toggle("error", isError);
+  }
+
+  // שעון ישראל לתצוגה
+  function fmtTime(iso) {
+    return new Date(iso).toLocaleString("he-IL", {
+      timeZone: "Asia/Jerusalem",
+      day: "numeric", month: "numeric",
+      hour: "2-digit", minute: "2-digit",
+    });
+  }
+
+  // ערך ברירת מחדל לשדה התאריך: עוד שעה, מעוגל לרבע שעה
+  function setDefaultDue() {
+    const d = new Date(Date.now() + 60 * 60 * 1000);
+    d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+    const p = (n) => String(n).padStart(2, "0");
+    els.taskForm.elements.due.value =
+      `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function statusOf(t) {
+    if (t.completed) return { cls: "status-done", text: "הושלמה" };
+    if (t.reminder_sent_at) return { cls: "status-sent", text: "נשלחה תזכורת" };
+    return { cls: "", text: "ממתינה לתזכורת" };
+  }
+
+  function render(tasks) {
+    els.list.replaceChildren();
+    els.empty.hidden = tasks.length > 0;
+
+    for (const t of tasks) {
+      const li = document.createElement("li");
+      li.className = "task" + (t.completed ? " is-done" : "");
+      li.dataset.id = t.id;
+
+      const check = document.createElement("button");
+      check.className = "check";
+      check.type = "button";
+      check.setAttribute("aria-label", t.completed ? "החזר לרשימה" : "סמן כהושלמה");
+
+      const body = document.createElement("div");
+      const title = document.createElement("p");
+      title.className = "title";
+      title.textContent = t.title;
+
+      const meta = document.createElement("p");
+      meta.className = "meta";
+      const time = document.createElement("span");
+      time.className = "time";
+      time.textContent = fmtTime(t.due_at);
+      const st = statusOf(t);
+      const status = document.createElement("span");
+      status.className = st.cls;
+      status.textContent = st.text;
+      meta.append(time, status);
+
+      body.append(title, meta);
+
+      const del = document.createElement("button");
+      del.className = "del";
+      del.type = "button";
+      del.textContent = "מחק";
+
+      li.append(check, body, del);
+      els.list.append(li);
+    }
+  }
+
+  async function loadTasks() {
+    const { data, error } = await sb
+      .from("tasks")
+      .select("id, title, due_at, completed, reminder_sent_at")
+      .order("due_at", { ascending: true });
+
+    if (error) {
+      say(els.formMsg, "לא הצלחתי לטעון את המשימות: " + error.message, true);
+      return;
+    }
+    render(data);
+  }
+
+  // ===== כניסה / הרשמה =====
+  els.toggleAuth.addEventListener("click", () => {
+    mode = mode === "login" ? "signup" : "login";
+    const signup = mode === "signup";
+    els.authTitle.textContent = signup ? "הרשמה" : "כניסה";
+    els.authSubmit.textContent = signup ? "הירשם" : "היכנס";
+    els.toggleAuth.textContent = signup ? "כבר יש לך חשבון? היכנס" : "אין לך חשבון? הירשם";
+    els.authForm.elements.password.autocomplete = signup ? "new-password" : "current-password";
+    say(els.authMsg, "");
+  });
+
+  els.authForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const { email, password } = Object.fromEntries(new FormData(els.authForm));
+    say(els.authMsg, "...");
+
+    const res = mode === "login"
+      ? await sb.auth.signInWithPassword({ email, password })
+      : await sb.auth.signUp({ email, password });
+
+    if (res.error) {
+      say(els.authMsg, translateAuthError(res.error.message), true);
+      return;
+    }
+    if (mode === "signup" && !res.data.session) {
+      say(els.authMsg, "נשלח אליך אימייל לאישור. אשר אותו ואז היכנס.");
+      return;
+    }
+    say(els.authMsg, "");
+  });
+
+  function translateAuthError(msg) {
+    if (/invalid login/i.test(msg)) return "האימייל או הסיסמה שגויים.";
+    if (/already registered|already exists/i.test(msg)) return "האימייל כבר רשום. נסה להיכנס.";
+    if (/email not confirmed/i.test(msg)) return "יש לאשר את האימייל לפני הכניסה.";
+    if (/signups? (are )?disabled|not allowed/i.test(msg)) return "הרשמה חדשה סגורה.";
+    return "שגיאה: " + msg;
+  }
+
+  els.logout.addEventListener("click", () => sb.auth.signOut());
+
+  // ===== שינוי מצב התחברות =====
+  sb.auth.onAuthStateChange((_event, session) => {
+    const logged = Boolean(session);
+    els.auth.hidden = logged;
+    els.app.hidden = !logged;
+    els.userbar.hidden = !logged;
+    if (logged) {
+      els.who.textContent = session.user.email;
+      setDefaultDue();
+      loadTasks();
+    } else {
+      els.list.replaceChildren();
+    }
+  });
+
+  // ===== הוספת משימה =====
+  els.taskForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const title = els.taskForm.elements.title.value.trim();
+    const due = new Date(els.taskForm.elements.due.value);
+
+    if (!title) return;
+    if (Number.isNaN(due.getTime())) {
+      say(els.formMsg, "בחר תאריך ושעה.", true);
+      return;
+    }
+
+    const { error } = await sb.from("tasks").insert({
+      title,
+      due_at: due.toISOString(),
+    });
+
+    if (error) {
+      say(els.formMsg, "השמירה נכשלה: " + error.message, true);
+      return;
+    }
+
+    els.taskForm.elements.title.value = "";
+    setDefaultDue();
+    say(els.formMsg, "המשימה נשמרה.");
+    loadTasks();
+  });
+
+  // ===== סימון, מחיקה =====
+  els.list.addEventListener("click", async (e) => {
+    const li = e.target.closest("li.task");
+    if (!li) return;
+    const id = li.dataset.id;
+
+    if (e.target.closest(".check")) {
+      const done = li.classList.contains("is-done");
+      const { error } = await sb.from("tasks").update({ completed: !done }).eq("id", id);
+      if (error) say(els.formMsg, "העדכון נכשל: " + error.message, true);
+    }
+
+    if (e.target.closest(".del")) {
+      if (!confirm("למחוק את המשימה?")) return;
+      const { error } = await sb.from("tasks").delete().eq("id", id);
+      if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
+    }
+
+    loadTasks();
+  });
+</script>
+</body>
+</html>
