@@ -9,17 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    color-scheme: dark;
-    --paper: #000000;
-    --paper-2: #141414;
-    --ink: #F5F1E8;
-    --muted: #B8B2A6;
-    --line: #333333;
-    --accent: #A63A4A;   /* בורדו: הצבע היחיד שמסמן פעולה */
-    --done: #6FBF8F;
-    --error: #FF8A8A;
+    color-scheme: light;
+    --paper: #FFFFFF;
+    --paper-2: #FBF9F5;
+    --ink: #171717;
+    --muted: #77716A;
+    --line: #E8E1D5;
+    --accent: #7A1F2B;   /* בורדו: הצבע היחיד שמסמן פעולה */
+    --done: #2F6B4F;
+    --error: #B3261E;
     --serif: "Frank Ruhl Libre", "David", serif;
     --sans: "Heebo", system-ui, sans-serif;
+    --gold: #C6A15B;
+    --shadow: 0 18px 45px rgba(60, 45, 25, .10), 0 2px 8px rgba(60, 45, 25, .06);
   }
 
   * { box-sizing: border-box; }
@@ -27,7 +29,10 @@
 
   body {
     margin: 0;
-    background: var(--paper);
+    background:
+      radial-gradient(900px 420px at 85% -10%, rgba(198, 161, 91, .14), transparent 60%),
+      linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%);
+    background-attachment: fixed;
     color: var(--ink);
     font: 400 16px/1.6 var(--sans);
     min-height: 100vh;
@@ -46,7 +51,8 @@
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 14px;
-    border-bottom: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 1px 0 rgba(198, 161, 91, .45);
     margin-bottom: 28px;
   }
   h1 {
@@ -66,9 +72,11 @@
 
   /* כרטיס */
   .card {
-    background: var(--paper-2);
+    background: rgba(255, 255, 255, .92);
     border: 1px solid var(--line);
-    padding: 22px;
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    padding: 26px;
     margin-bottom: 28px;
   }
 
@@ -84,18 +92,22 @@
   input {
     font: 400 16px var(--sans);
     color: var(--ink);
-    background: var(--paper);
+    background: #FFFFFF;
     border: 1px solid var(--line);
-    border-radius: 0;
+    box-shadow: inset 0 1px 3px rgba(60, 45, 25, .05);
+    transition: border-color .2s ease, box-shadow .2s ease;
+    border-radius: 14px;
     padding: 10px 12px;
     width: 100%;
   }
   textarea {
     font: 400 16px var(--sans);
     color: var(--ink);
-    background: var(--paper);
+    background: #FFFFFF;
     border: 1px solid var(--line);
-    border-radius: 0;
+    box-shadow: inset 0 1px 3px rgba(60, 45, 25, .05);
+    transition: border-color .2s ease, box-shadow .2s ease;
+    border-radius: 14px;
     padding: 10px 12px;
     width: 100%;
     resize: vertical;
@@ -103,8 +115,9 @@
   input:focus-visible,
   textarea:focus-visible,
   button:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 4px rgba(198, 161, 91, .22);
   }
 
   .row {
@@ -116,26 +129,49 @@
   .row label { flex: 1 1 200px; margin-bottom: 0; }
 
   button {
-    font: 500 15px var(--sans);
+    font: 600 15px var(--sans);
     color: #FFFFFF;
-    background: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 0;
-    padding: 10px 20px;
+    background: linear-gradient(135deg, #8E2A39, var(--accent));
+    border: 1px solid rgba(122, 31, 43, .35);
+    border-radius: 999px;
+    padding: 11px 24px;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    box-shadow: 0 10px 22px rgba(122, 31, 43, .22);
+    transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease, background .18s ease;
   }
-  button:hover { background: #8A2F3D; }
+  button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(122, 31, 43, .26); }
+  button:active { transform: translateY(0) scale(.98); }
+  button:disabled { cursor: wait; opacity: .75; transform: none; }
+
+  /* ספינר טעינה בכל כפתור */
+  button.is-loading::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
   button.ghost {
-    background: transparent;
+    background: #FFFFFF;
     color: var(--ink);
+    box-shadow: 0 4px 14px rgba(60, 45, 25, .08);
     border-color: var(--line);
     padding: 6px 12px;
     font-size: 14px;
   }
-  button.ghost:hover { background: var(--paper); }
+  button.ghost:hover { background: var(--paper-2); }
   button.link {
     background: none;
     border: none;
+    box-shadow: none;
     color: var(--accent);
     padding: 0;
     margin-top: 14px;
@@ -143,7 +179,7 @@
     text-underline-offset: 3px;
     font-size: 14px;
   }
-  button.link:hover { background: none; }
+  button.link:hover { background: none; box-shadow: none; transform: none; }
 
   .msg {
     min-height: 1.4em;
@@ -164,12 +200,19 @@
     grid-template-columns: auto 1fr auto;
     gap: 16px;
     align-items: start;
-    padding: 18px 0;
-    border-bottom: 1px solid var(--line);
+    padding: 18px 20px;
+    margin-bottom: 14px;
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 10px 28px rgba(60, 45, 25, .07);
+    transition: transform .18s ease, box-shadow .18s ease;
   }
+  .task:hover { transform: translateY(-1px); box-shadow: 0 16px 34px rgba(60, 45, 25, .10); }
   .check {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
+    box-shadow: none;
     margin-top: 4px;
     padding: 0;
     background: transparent;
@@ -178,7 +221,7 @@
     display: grid;
     place-items: center;
   }
-  .check:hover { background: var(--paper); }
+  .check:hover { background: rgba(198, 161, 91, .16); box-shadow: none; }
   .is-done .check {
     background: var(--done);
     border-color: var(--done);
@@ -222,12 +265,13 @@
     background: transparent;
     color: var(--muted);
     border: none;
+    box-shadow: none;
     padding: 6px 4px;
     font-size: 14px;
     text-decoration: underline;
     text-underline-offset: 3px;
   }
-  .del:hover { background: none; color: var(--error); }
+  .del:hover { background: none; box-shadow: none; transform: none; color: var(--error); }
 
   .empty {
     font: 400 20px/1.5 var(--serif);
@@ -242,6 +286,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
+    button:hover, .task:hover { transform: none; }
   }
 </style>
 </head>
@@ -311,6 +356,19 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   };
 
   let mode = "login";
+
+  // ספינר על הכפתור בזמן פעולה
+  function setLoading(btn, on) {
+    if (!btn) return;
+    btn.classList.toggle("is-loading", on);
+    btn.disabled = on;
+    btn.setAttribute("aria-busy", String(on));
+  }
+  async function withLoading(btn, fn) {
+    setLoading(btn, true);
+    try { return await fn(); }
+    finally { setLoading(btn, false); }
+  }
 
   function say(el, text, isError = false) {
     el.textContent = text;
@@ -397,7 +455,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   }
 
   // ===== כניסה / הרשמה =====
-  els.toggleAuth.addEventListener("click", () => {
+  els.toggleAuth.addEventListener("click", async () => {
+    setLoading(els.toggleAuth, true);
+    await new Promise((r) => setTimeout(r, 350));
+    setLoading(els.toggleAuth, false);
     mode = mode === "login" ? "signup" : "login";
     const signup = mode === "signup";
     els.authTitle.textContent = signup ? "הרשמה" : "כניסה";
@@ -412,9 +473,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     const { email, password } = Object.fromEntries(new FormData(els.authForm));
     say(els.authMsg, "...");
 
-    const res = mode === "login"
-      ? await sb.auth.signInWithPassword({ email, password })
-      : await sb.auth.signUp({ email, password });
+    const res = await withLoading(els.authSubmit, () =>
+      mode === "login"
+        ? sb.auth.signInWithPassword({ email, password })
+        : sb.auth.signUp({ email, password }));
 
     if (res.error) {
       say(els.authMsg, translateAuthError(res.error.message), true);
@@ -435,7 +497,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     return "שגיאה: " + msg;
   }
 
-  els.logout.addEventListener("click", () => sb.auth.signOut());
+  els.logout.addEventListener("click", () => withLoading(els.logout, () => sb.auth.signOut()));
 
   // ===== שינוי מצב התחברות =====
   sb.auth.onAuthStateChange((_event, session) => {
@@ -464,9 +526,14 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       return;
     }
 
-    const { error } = await sb.from("tasks").insert({
-      title,
-      due_at: due.toISOString(),
+    const saveBtn = els.taskForm.querySelector('button[type="submit"]');
+    const { error } = await withLoading(saveBtn, async () => {
+      const res = await sb.from("tasks").insert({
+        title,
+        due_at: due.toISOString(),
+      });
+      if (!res.error) await loadTasks();
+      return res;
     });
 
     if (error) {
@@ -477,7 +544,6 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.taskForm.elements.title.value = "";
     setDefaultDue();
     say(els.formMsg, "המשימה נשמרה.");
-    loadTasks();
   });
 
   // ===== סימון, מחיקה =====
@@ -486,19 +552,24 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     if (!li) return;
     const id = li.dataset.id;
 
-    if (e.target.closest(".check")) {
+    const checkBtn = e.target.closest(".check");
+    if (checkBtn) {
       const done = li.classList.contains("is-done");
-      const { error } = await sb.from("tasks").update({ completed: !done }).eq("id", id);
+      const { error } = await withLoading(checkBtn, () =>
+        sb.from("tasks").update({ completed: !done }).eq("id", id));
       if (error) say(els.formMsg, "העדכון נכשל: " + error.message, true);
+      await loadTasks();
+      return;
     }
 
-    if (e.target.closest(".del")) {
+    const delBtn = e.target.closest(".del");
+    if (delBtn) {
       if (!confirm("למחוק את המשימה?")) return;
-      const { error } = await sb.from("tasks").delete().eq("id", id);
+      const { error } = await withLoading(delBtn, () =>
+        sb.from("tasks").delete().eq("id", id));
       if (error) say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
+      await loadTasks();
     }
-
-    loadTasks();
   });
 </script>
 </body>
