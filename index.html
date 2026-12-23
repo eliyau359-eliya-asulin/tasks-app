@@ -11,17 +11,18 @@
   :root {
     color-scheme: light;
     --paper: #FFFFFF;
-    --paper-2: #FBF9F5;
-    --ink: #171717;
-    --muted: #77716A;
-    --line: #E8E1D5;
-    --accent: #7A1F2B;   /* בורדו: הצבע היחיד שמסמן פעולה */
+    --paper-2: #F2F8FE;
+    --ink: #0C2438;
+    --muted: #5B7A93;
+    --line: #D7E8F5;
+    --accent: #0B3C6C;   /* כחול כהה: כותרות ופעולות */
+    --accent-2: #2E9BE6; /* כחול בהיר: הדגשות */
     --done: #2F6B4F;
     --error: #B3261E;
     --serif: "Frank Ruhl Libre", "David", serif;
     --sans: "Heebo", system-ui, sans-serif;
-    --gold: #C6A15B;
-    --shadow: 0 18px 45px rgba(60, 45, 25, .10), 0 2px 8px rgba(60, 45, 25, .06);
+    --gold: #2E9BE6;
+    --shadow: 0 18px 45px rgba(11, 60, 108, .12), 0 2px 8px rgba(11, 60, 108, .07);
   }
 
   * { box-sizing: border-box; }
@@ -31,8 +32,9 @@
   body {
     margin: 0;
     background:
-      radial-gradient(900px 420px at 85% -10%, rgba(198, 161, 91, .14), transparent 60%),
-      linear-gradient(180deg, #FFFFFF 0%, #FCFAF6 100%);
+      radial-gradient(900px 420px at 85% -10%, rgba(46, 155, 230, .16), transparent 60%),
+      radial-gradient(700px 380px at 8% 0%, rgba(11, 60, 108, .08), transparent 60%),
+      linear-gradient(180deg, #FFFFFF 0%, #F4FAFF 100%);
     background-attachment: fixed;
     color: var(--ink);
     font: 400 16px/1.6 var(--sans);
@@ -53,10 +55,11 @@
     gap: 16px;
     padding-bottom: 14px;
     border-bottom: 1px solid var(--line);
-    box-shadow: 0 1px 0 rgba(198, 161, 91, .45);
+    box-shadow: 0 1px 0 rgba(46, 155, 230, .45);
     margin-bottom: 28px;
   }
   h1 {
+    color: var(--accent);
     font: 700 40px/1 var(--serif);
     margin: 0;
     letter-spacing: -0.01em;
@@ -95,7 +98,7 @@
     color: var(--ink);
     background: #FFFFFF;
     border: 1px solid var(--line);
-    box-shadow: inset 0 1px 3px rgba(60, 45, 25, .05);
+    box-shadow: inset 0 1px 3px rgba(11, 60, 108, .06);
     transition: border-color .2s ease, box-shadow .2s ease;
     border-radius: 14px;
     padding: 10px 12px;
@@ -106,7 +109,7 @@
     color: var(--ink);
     background: #FFFFFF;
     border: 1px solid var(--line);
-    box-shadow: inset 0 1px 3px rgba(60, 45, 25, .05);
+    box-shadow: inset 0 1px 3px rgba(11, 60, 108, .06);
     transition: border-color .2s ease, box-shadow .2s ease;
     border-radius: 14px;
     padding: 10px 12px;
@@ -118,7 +121,7 @@
   button:focus-visible {
     outline: none;
     border-color: var(--gold);
-    box-shadow: 0 0 0 4px rgba(198, 161, 91, .22);
+    box-shadow: 0 0 0 4px rgba(46, 155, 230, .25);
   }
 
   .row {
@@ -132,8 +135,8 @@
   button {
     font: 600 15px var(--sans);
     color: #FFFFFF;
-    background: linear-gradient(135deg, #8E2A39, var(--accent));
-    border: 1px solid rgba(122, 31, 43, .35);
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    border: 1px solid rgba(11, 60, 108, .35);
     border-radius: 999px;
     padding: 11px 24px;
     cursor: pointer;
@@ -141,10 +144,10 @@
     align-items: center;
     justify-content: center;
     gap: 9px;
-    box-shadow: 0 10px 22px rgba(122, 31, 43, .22);
+    box-shadow: 0 10px 22px rgba(11, 60, 108, .25);
     transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease, background .18s ease;
   }
-  button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(122, 31, 43, .26); }
+  button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(11, 60, 108, .30); }
   button:active { transform: translateY(0) scale(.98); }
   button:disabled { cursor: wait; opacity: .75; transform: none; }
 
@@ -163,7 +166,7 @@
   button.ghost {
     background: #FFFFFF;
     color: var(--ink);
-    box-shadow: 0 4px 14px rgba(60, 45, 25, .08);
+    box-shadow: 0 4px 14px rgba(11, 60, 108, .10);
     border-color: var(--line);
     padding: 6px 12px;
     font-size: 14px;
@@ -211,7 +214,7 @@
     background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line);
     border-radius: 20px;
-    box-shadow: 0 10px 28px rgba(60, 45, 25, .07);
+    box-shadow: 0 10px 28px rgba(11, 60, 108, .09);
     transition: transform .18s ease, box-shadow .18s ease;
   }
   .task:hover { box-shadow: 0 16px 34px rgba(60, 45, 25, .10); }
@@ -343,13 +346,78 @@
   }
   .del:hover { background: none; box-shadow: none; transform: none; color: var(--error); }
 
+  /* תפריט המבורגר + מגירה */
+  .top-start { display: flex; align-items: center; gap: 14px; }
+  .hamburger {
+    width: 46px; height: 46px; padding: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent-2), var(--accent));
+    flex: none;
+  }
+  .hamburger svg { width: 22px; height: 22px; }
+  .drawer-overlay, .modal-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(6, 32, 56, .45);
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s ease;
+  }
+  .drawer-overlay.open, .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer {
+    position: fixed; top: 0; right: 0; z-index: 50;
+    width: min(300px, 82vw); height: 100dvh;
+    background: linear-gradient(180deg, #0B3C6C 0%, #082E54 100%);
+    color: #FFFFFF;
+    box-shadow: -18px 0 45px rgba(6, 32, 56, .35);
+    padding: 26px 22px;
+    transform: translateX(105%);
+    transition: transform .38s cubic-bezier(.22, .9, .3, 1);
+  }
+  .drawer.open { transform: translateX(0); }
+  .drawer h2 { color: #FFFFFF; font-size: 24px; margin-bottom: 22px; }
+  .drawer-item {
+    width: 100%; justify-content: flex-start;
+    background: rgba(255, 255, 255, .10);
+    border: 1px solid rgba(255, 255, 255, .22);
+    box-shadow: none;
+    border-radius: 16px;
+    padding: 14px 16px;
+    font-size: 16px;
+  }
+  .drawer-item:hover { background: rgba(46, 155, 230, .35); box-shadow: none; }
+
+  /* חלון מיילים */
+  .modal-overlay { z-index: 60; display: grid; place-items: center; padding: 18px; }
+  .modal {
+    width: min(640px, 100%); max-height: 86dvh; overflow-y: auto;
+    background: #FFFFFF;
+    border: 1px solid var(--line);
+    border-radius: 26px;
+    box-shadow: 0 30px 70px rgba(6, 32, 56, .35);
+    padding: 26px 24px 10px;
+    opacity: 0; transform: translateY(14px) scale(.985);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .modal-overlay.open .modal { opacity: 1; transform: none; }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; margin-bottom: 18px;
+  }
+  .modal-head h2 { margin: 0; color: var(--accent); }
+  .modal-close {
+    width: 40px; height: 40px; padding: 0; flex: none;
+    border-radius: 50%;
+    background: var(--paper-2); color: var(--accent);
+    border: 1px solid var(--line); box-shadow: none;
+    font-size: 18px;
+  }
+  .modal-close:hover { background: #E3F1FC; box-shadow: none; }
+
   /* מיילים */
-  .emails-title { margin-top: 40px; }
   .email {
     background: rgba(255, 255, 255, .94);
     border: 1px solid var(--line);
     border-radius: 20px;
-    box-shadow: 0 10px 28px rgba(60, 45, 25, .07);
+    box-shadow: 0 10px 28px rgba(11, 60, 108, .09);
     padding: 18px 20px;
     margin-bottom: 14px;
   }
@@ -377,7 +445,7 @@
     margin: 10px 0 0;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    color: #33302B;
+    color: #23455E;
     font-size: 15px;
     max-height: 320px;
     overflow-y: auto;
@@ -403,7 +471,12 @@
 <main class="wrap">
 
   <header class="top">
-    <h1>משימות</h1>
+    <div class="top-start">
+      <button id="menuBtn" class="hamburger" type="button" aria-label="תפריט" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <h1>משימות</h1>
+    </div>
     <div id="userbar" hidden>
       <span id="who"></span>
       <button id="logout" class="ghost" type="button">התנתק</button>
@@ -438,13 +511,26 @@
 
     <ul id="list" class="list"></ul>
     <p id="empty" class="empty" hidden>אין משימות עדיין.<br>כתוב משימה למעלה כדי להתחיל.</p>
-
-    <h2 class="emails-title">מיילים אחרונים</h2>
-    <ul id="emails" class="list"></ul>
-    <p id="emailsEmpty" class="empty" hidden>אין מיילים עדיין.</p>
   </section>
 
 </main>
+
+<div id="drawerOverlay" class="drawer-overlay"></div>
+<nav id="drawer" class="drawer" aria-label="תפריט">
+  <h2>תפריט</h2>
+  <button id="openEmails" class="drawer-item" type="button">📧 מיילים אחרונים</button>
+</nav>
+
+<div id="emailsModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="מיילים אחרונים">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>מיילים אחרונים</h2>
+      <button id="closeEmails" class="modal-close" type="button" aria-label="סגור">✕</button>
+    </div>
+    <ul id="emails" class="list"></ul>
+    <p id="emailsEmpty" class="empty" hidden>אין מיילים עדיין.</p>
+  </div>
+</div>
 
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
@@ -464,6 +550,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     taskForm: $("taskForm"), formMsg: $("formMsg"),
     list: $("list"), empty: $("empty"), logout: $("logout"),
     emails: $("emails"), emailsEmpty: $("emailsEmpty"),
+    menuBtn: $("menuBtn"), drawer: $("drawer"), drawerOverlay: $("drawerOverlay"),
+    openEmails: $("openEmails"), emailsModal: $("emailsModal"), closeEmails: $("closeEmails"),
   };
 
   let mode = "login";
@@ -681,6 +769,25 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   });
 
   setInterval(() => { if (!els.app.hidden) loadEmails(); }, 60000);
+
+  // ===== תפריט ומגירה =====
+  function setDrawer(open) {
+    els.drawer.classList.toggle("open", open);
+    els.drawerOverlay.classList.toggle("open", open);
+    els.menuBtn.setAttribute("aria-expanded", String(open));
+  }
+  function setEmailsModal(open) {
+    els.emailsModal.classList.toggle("open", open);
+    if (open) loadEmails();
+  }
+  els.menuBtn.addEventListener("click", () => setDrawer(!els.drawer.classList.contains("open")));
+  els.drawerOverlay.addEventListener("click", () => setDrawer(false));
+  els.openEmails.addEventListener("click", () => { setDrawer(false); setEmailsModal(true); });
+  els.closeEmails.addEventListener("click", () => setEmailsModal(false));
+  els.emailsModal.addEventListener("click", (e) => { if (e.target === els.emailsModal) setEmailsModal(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { setDrawer(false); setEmailsModal(false); }
+  });
 
   // ===== הוספת משימה =====
   els.taskForm.addEventListener("submit", async (e) => {
