@@ -411,6 +411,24 @@
     font-size: 18px;
   }
   .modal-close:hover { background: #E3F1FC; box-shadow: none; }
+  #logout { border-radius: 5px; padding: 10px 16px; }
+  .confirm-modal { width: min(400px, 100%); text-align: center; padding-bottom: 26px; }
+  .confirm-modal p { font-size: 19px; font-weight: 600; color: var(--accent); margin: 6px 0 24px; }
+  .confirm-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn-danger {
+    background: linear-gradient(135deg, #E5484D, #B3261E);
+    border-color: rgba(179, 38, 30, .4);
+    box-shadow: 0 10px 22px rgba(179, 38, 30, .28);
+    border-radius: 12px; padding: 12px 30px;
+  }
+  .btn-danger:hover { box-shadow: 0 14px 28px rgba(179, 38, 30, .34); }
+  .btn-regret {
+    background: linear-gradient(135deg, #35B26F, #1E7A4C);
+    border-color: rgba(30, 122, 76, .4);
+    box-shadow: 0 10px 22px rgba(30, 122, 76, .28);
+    border-radius: 12px; padding: 12px 30px;
+  }
+  .btn-regret:hover { box-shadow: 0 14px 28px rgba(30, 122, 76, .34); }
 
   /* מיילים */
   .email {
@@ -532,6 +550,16 @@
   </div>
 </div>
 
+<div id="logoutModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="אישור התנתקות">
+  <div class="modal confirm-modal">
+    <p>אתה בטוח שברצונך להתנתק?</p>
+    <div class="confirm-actions">
+      <button id="logoutConfirm" class="btn-danger" type="button">אישור</button>
+      <button id="logoutCancel" class="btn-regret" type="button">אני מתחרט</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
@@ -552,6 +580,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     emails: $("emails"), emailsEmpty: $("emailsEmpty"),
     menuBtn: $("menuBtn"), drawer: $("drawer"), drawerOverlay: $("drawerOverlay"),
     openEmails: $("openEmails"), emailsModal: $("emailsModal"), closeEmails: $("closeEmails"),
+    logoutModal: $("logoutModal"), logoutConfirm: $("logoutConfirm"), logoutCancel: $("logoutCancel"),
   };
 
   let mode = "login";
@@ -751,7 +780,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     return "שגיאה: " + msg;
   }
 
-  els.logout.addEventListener("click", () => withLoading(els.logout, () => sb.auth.signOut()));
+  els.logout.addEventListener("click", () => setLogoutModal(true));
 
   // ===== שינוי מצב התחברות =====
   sb.auth.onAuthStateChange((_event, session) => {
@@ -786,8 +815,20 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   els.closeEmails.addEventListener("click", () => setEmailsModal(false));
   els.emailsModal.addEventListener("click", (e) => { if (e.target === els.emailsModal) setEmailsModal(false); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { setDrawer(false); setEmailsModal(false); }
+    if (e.key === "Escape") { setDrawer(false); setEmailsModal(false); setLogoutModal(false); }
   });
+
+  // ===== אישור התנתקות =====
+  function setLogoutModal(open) {
+    els.logoutModal.classList.toggle("open", open);
+  }
+  els.logoutCancel.addEventListener("click", () => setLogoutModal(false));
+  els.logoutModal.addEventListener("click", (e) => { if (e.target === els.logoutModal) setLogoutModal(false); });
+  els.logoutConfirm.addEventListener("click", () =>
+    withLoading(els.logoutConfirm, async () => {
+      await sb.auth.signOut();
+      setLogoutModal(false);
+    }));
 
   // ===== הוספת משימה =====
   els.taskForm.addEventListener("submit", async (e) => {
