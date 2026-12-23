@@ -388,13 +388,10 @@
 
   <section id="app" hidden>
     <form id="taskForm" class="card">
-      <label>ההודעה שתישלח בוואטסאפ
-        <textarea name="title" required maxlength="500" rows="4" placeholder="לדוגמה: להתקשר לספק ולאשר את ההזמנה"></textarea>
+      <label>מה לעשות ומתי?
+        <textarea name="title" required maxlength="500" rows="4" placeholder="לדוגמה: מחר ב־9:00 תזכיר לי להתקשר לספק"></textarea>
       </label>
       <div class="row">
-        <label>תאריך ושעה
-          <input type="datetime-local" name="due" required>
-        </label>
         <button type="submit">שמור</button>
       </div>
       <p id="formMsg" class="msg" role="alert"></p>
@@ -454,14 +451,6 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     });
   }
 
-  // ערך ברירת מחדל לשדה התאריך: עוד שעה, מעוגל לרבע שעה
-  function setDefaultDue() {
-    const d = new Date(Date.now() + 60 * 60 * 1000);
-    d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
-    const p = (n) => String(n).padStart(2, "0");
-    els.taskForm.elements.due.value =
-      `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
-  }
 
   function statusOf(t) {
     if (t.completed) return { cls: "status-done", text: "הושלמה" };
@@ -595,7 +584,6 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.userbar.hidden = !logged;
     if (logged) {
       els.who.textContent = session.user.email;
-      setDefaultDue();
       loadTasks();
     } else {
       els.list.replaceChildren();
@@ -606,13 +594,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   els.taskForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const title = els.taskForm.elements.title.value.trim();
-    const due = new Date(els.taskForm.elements.due.value);
-
     if (!title) return;
-    if (Number.isNaN(due.getTime())) {
-      say(els.formMsg, "בחר תאריך ושעה.", true);
-      return;
-    }
+    // הזמן נכתב בפרומפט עצמו. due_at=עכשיו כדי שמיוז יקרא מיד,
+    // יבין את הזמן מהטקסט ויכוון את המשימה אליו.
+    const due = new Date();
 
     const saveBtn = els.taskForm.querySelector('button[type="submit"]');
     const { error } = await withLoading(saveBtn, async () => {
@@ -630,8 +615,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     }
 
     els.taskForm.elements.title.value = "";
-    setDefaultDue();
-    say(els.formMsg, "המשימה נשמרה.");
+    say(els.formMsg, "נשמר. אכוון את הזמן לפי מה שכתבת.");
   });
 
   // ===== סימון, מחיקה =====
