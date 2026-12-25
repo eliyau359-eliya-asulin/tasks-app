@@ -566,8 +566,125 @@
     h1 { font-size: 34px; }
     .task { gap: 12px; }
   }
+
+  /* ===== שכבת ליטוש: אנימציות עדינות, בורדרים דקים, תגובה לכל מגע ===== */
+  :root {
+    --line: rgba(11, 60, 108, .12);
+    --line-soft: rgba(11, 60, 108, .08);
+    --spring: cubic-bezier(.22, 1.15, .36, 1);
+    --ease-out: cubic-bezier(.22, 1, .36, 1);
+    --shadow: 0 1px 2px rgba(11,60,108,.04), 0 12px 32px rgba(11,60,108,.07);
+  }
+  body { -webkit-tap-highlight-color: transparent; }
+  .wrap { animation: rise .55s var(--ease-out) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+  .top { border-bottom: 1px solid var(--line-soft); box-shadow: none; }
+  .card, .task, .email, .modal {
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow);
+  }
+  .card { border-radius: 22px; }
+  input, textarea {
+    border: 1px solid var(--line);
+    box-shadow: none;
+    transition: border-color .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  input:focus-visible, textarea:focus-visible {
+    border-color: rgba(46,155,230,.65);
+    box-shadow: 0 0 0 3px rgba(46,155,230,.16);
+  }
+  button {
+    border: 1px solid transparent;
+    box-shadow: 0 1px 2px rgba(11,60,108,.10), 0 8px 20px rgba(11,60,108,.16);
+    transition: transform .22s var(--spring), box-shadow .25s ease,
+                background .25s ease, opacity .2s ease, filter .2s ease;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  button:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  button:active { transform: scale(.965); filter: brightness(.97); box-shadow: 0 2px 8px rgba(11,60,108,.16); }
+  button:disabled { opacity: .55; box-shadow: none; }
+  button.ghost, .modal-close, .filter-btn {
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 1px 2px rgba(11,60,108,.05);
+  }
+  .filter-btn { transition: transform .22s var(--spring), background .3s ease, color .3s ease, border-color .3s ease; }
+  .filter-btn:active { transform: scale(.94); }
+  .hamburger { border-radius: 15px; }
+  #logout { border-radius: 999px; }
+
+  /* משימות: כניסה מדורגת עדינה */
+  .task-wrap { animation: task-in .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); }
+  @keyframes task-in { from { opacity: 0; transform: translateY(12px) scale(.99); } }
+  .task {
+    border-radius: 18px;
+    transition: transform .32s var(--ease-out), box-shadow .3s ease, border-color .3s ease, opacity .3s ease;
+    touch-action: pan-y;
+  }
+  .task:hover { box-shadow: 0 2px 4px rgba(11,60,108,.05), 0 16px 36px rgba(11,60,108,.10); }
+  .task:active { border-color: rgba(46,155,230,.35); }
+  .task.sliding { transition: transform .42s var(--spring); }
+  .task-wrap { transition: height .48s var(--ease-out), margin-bottom .48s var(--ease-out), opacity .35s ease; }
+  .task-wrap.removing .task {
+    transition: transform .48s var(--ease-out), opacity .35s ease;
+    transform: translateX(var(--exit, -110%)) scale(.98);
+  }
+  /* החלקה למחיקה בכל משימה, לא רק שעבר זמנה */
+  .task { cursor: grab; will-change: transform; }
+  .task:active { cursor: grabbing; }
+  .delete-bubble {
+    background: #C0392B;
+    border: 1px solid rgba(255,255,255,.25);
+    box-shadow: 0 10px 24px rgba(179,38,30,.28);
+    transition: opacity .28s ease, transform .38s var(--spring);
+  }
+  .delete-bubble:active { transform: translateY(-50%) scale(.92); }
+
+  /* עיגול סימון: מילוי ירוק עמוק עם פופ עדין */
+  .check {
+    border: 1.5px solid rgba(11,60,108,.35);
+    background: #FFFFFF;
+    transition: transform .25s var(--spring), background .3s ease, border-color .3s ease;
+  }
+  .check:hover { background: rgba(11,107,58,.07); border-color: rgba(11,107,58,.55); transform: scale(1.08); }
+  .check:active { transform: scale(.88); }
+  .is-done .check { background: #0B6B3A; border-color: #0B6B3A; animation: check-pop .38s var(--spring); }
+  @keyframes check-pop { 0% { transform: scale(.7); } 55% { transform: scale(1.18); } 100% { transform: scale(1); } }
+  .is-done .title { transition: color .3s ease; }
+  .badge { border: 1px solid var(--line-soft); }
+  .del { transition: color .2s ease, transform .2s var(--spring); border-radius: 8px; }
+  .del:active { transform: scale(.92); color: var(--error); }
+
+  /* מגירה וחלונות: תנועה רכה, רקע מטושטש עדין */
+  .drawer-overlay, .modal-overlay {
+    background: rgba(8, 38, 66, .38);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    transition: opacity .35s ease;
+  }
+  .drawer { transition: transform .45s var(--ease-out); border-left: 1px solid rgba(255,255,255,.14); }
+  .drawer-item { border: 1px solid rgba(255,255,255,.22); transition: transform .22s var(--spring), background .25s ease; }
+  .modal { transition: opacity .35s ease, transform .45s var(--spring); border-radius: 24px; }
+  .modal-overlay .modal { transform: translateY(18px) scale(.98); }
+  .modal-overlay.open .modal { transform: none; }
+  .email { animation: task-in .5s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 45ms); border-radius: 18px; }
+  .email summary { transition: color .2s ease; }
+  .email summary:active { color: var(--accent-2); }
+  .empty-icon { border: 1px solid var(--line-soft); animation: floaty 3.2s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+  /* טוסט באותו סגנון נקי של חלון הוי */
+  .toast {
+    background: #FFFFFF; color: var(--accent);
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 14px 34px rgba(11,60,108,.16);
+    transition: opacity .3s ease, transform .4s var(--spring);
+  }
+  .msg { transition: opacity .3s ease; }
+  .btn-danger, .btn-regret { border-radius: 999px; border: 1px solid transparent; }
+
   @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
+    * { transition: none !important; animation: none !important; }
     button:hover, .task:hover { transform: none; }
   }
 </style>
@@ -666,6 +783,17 @@
   </div>
 </div>
 
+
+<div id="deleteModal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="אישור מחיקה">
+  <div class="modal confirm-modal">
+    <p>למחוק את המשימה?</p>
+    <div class="confirm-actions">
+      <button id="deleteConfirm" class="btn-danger" type="button">מחק</button>
+      <button id="deleteCancel" class="btn-regret" type="button">ביטול</button>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm";
 
@@ -688,6 +816,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     menuBtn: $("menuBtn"), drawer: $("drawer"), drawerOverlay: $("drawerOverlay"),
     openEmails: $("openEmails"), emailsModal: $("emailsModal"), closeEmails: $("closeEmails"),
     logoutModal: $("logoutModal"), logoutConfirm: $("logoutConfirm"), logoutCancel: $("logoutCancel"),
+    deleteModal: $("deleteModal"), deleteConfirm: $("deleteConfirm"), deleteCancel: $("deleteCancel"),
   };
 
   let mode = "login";
@@ -704,6 +833,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     try { return await fn(); }
     finally { setLoading(btn, false); }
   }
+
+  const buzz = (ms = 10) => { try { navigator.vibrate && navigator.vibrate(ms); } catch {} };
 
   function say(el, text, isError = false) {
     el.textContent = text;
@@ -741,12 +872,13 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       "אין משימות עדיין. הוסף את הראשונה למעלה.";
     tasks = shown;
 
-    for (const t of tasks) {
+    tasks.forEach((t, idx) => {
       const past = new Date(t.due_at).getTime() < Date.now();
       const li = document.createElement("li");
       li.className = "task-wrap" + (t.completed ? " is-done" : "") + (past ? " is-past" : "");
       li.dataset.id = t.id;
       li.dataset.past = past ? "1" : "";
+      li.style.setProperty("--i", Math.min(idx, 8));
 
       const card = document.createElement("div");
       card.className = "task";
@@ -777,7 +909,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       status.className = "badge " + st.cls;
       status.textContent = st.text;
       meta.append(time, status);
-      if (past && !t.completed) {
+      if (!t.completed) {
         const hint = document.createElement("span");
         hint.className = "swipe-hint";
         hint.textContent = "החלק למחיקה";
@@ -794,7 +926,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       card.append(check, body, del);
       li.append(bubble, card);
       els.list.append(li);
-    }
+    });
   }
 
   async function loadEmails() {
@@ -812,9 +944,10 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.emailsEmpty.hidden = data.length > 0;
     els.emailsEmpty.textContent = "אין מיילים עדיין.";
     els.emails.replaceChildren();
-    for (const m of data) {
+    data.forEach((m, idx) => {
       const li = document.createElement("li");
       li.className = "email";
+      li.style.setProperty("--i", Math.min(idx, 8));
       const head = document.createElement("div");
       head.className = "email-head";
       const from = document.createElement("span");
@@ -839,7 +972,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
         li.append(details);
       }
       els.emails.append(li);
-    }
+    });
   }
 
   async function loadTasks() {
@@ -976,7 +1109,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
   els.closeEmails.addEventListener("click", () => setEmailsModal(false));
   els.emailsModal.addEventListener("click", (e) => { if (e.target === els.emailsModal) setEmailsModal(false); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { setDrawer(false); setEmailsModal(false); setLogoutModal(false); }
+    if (e.key === "Escape") { setDrawer(false); setEmailsModal(false); setLogoutModal(false); closeDeleteModal(); }
   });
 
   // ===== אישור התנתקות =====
@@ -1001,6 +1134,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     const due = new Date();
 
     const saveBtn = els.taskForm.querySelector('button[type="submit"]');
+    buzz(8);
     showSaveSheet();
     const { error } = await withLoading(saveBtn, async () => {
       const res = await sb.from("tasks").insert({
@@ -1020,7 +1154,23 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.taskForm.elements.title.value = "";
     syncSaveBtn();
     say(els.formMsg, "");
+    buzz([12, 40, 18]);
     saveSheetDone();
+  });
+
+  // ===== אישור מחיקה =====
+  let pendingDelete = null;
+  function closeDeleteModal() {
+    els.deleteModal.classList.remove("open");
+    pendingDelete = null;
+  }
+  els.deleteCancel.addEventListener("click", closeDeleteModal);
+  els.deleteModal.addEventListener("click", (e) => { if (e.target === els.deleteModal) closeDeleteModal(); });
+  els.deleteConfirm.addEventListener("click", async () => {
+    if (!pendingDelete) return;
+    const { li, btn } = pendingDelete;
+    closeDeleteModal();
+    await deleteTask(li, btn);
   });
 
   // ===== סימון, מחיקה =====
@@ -1031,6 +1181,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       say(els.formMsg, "המחיקה נכשלה: " + error.message, true);
       return;
     }
+    buzz(14);
     // יציאה אלגנטית: הכרטיס גולש החוצה, המרחב מתכווץ, הבא עולה בעדינות
     li.style.setProperty("--exit", li.classList.contains("shift-right") ? "110%" : "-110%");
     li.style.height = li.offsetHeight + "px";
@@ -1054,6 +1205,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
 
     const checkBtn = e.target.closest(".check");
     if (checkBtn) {
+      buzz(12);
       const done = li.classList.contains("is-done");
       const { error } = await withLoading(checkBtn, () =>
         sb.from("tasks").update({ completed: !done }).eq("id", id));
@@ -1070,14 +1222,15 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
 
     const delBtn = e.target.closest(".del");
     if (delBtn) {
-      if (!confirm("למחוק את המשימה?")) return;
-      await deleteTask(li, delBtn);
+      pendingDelete = { li, btn: delBtn };
+      els.deleteModal.classList.add("open");
+      buzz(8);
     }
   });
-  // ===== החלקה ימינה/שמאלה במשימות שעבר זמנן =====
+  // ===== החלקה ימינה/שמאלה למחיקה בכל משימה =====
   let swipe = null;
   els.list.addEventListener("pointerdown", (e) => {
-    const li = e.target.closest("li.task-wrap.is-past");
+    const li = e.target.closest("li.task-wrap");
     if (!li || e.target.closest("button")) return;
     const card = li.querySelector(".task");
     swipe = { li, card, startX: e.clientX, dx: 0, moved: false };
@@ -1109,6 +1262,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
       });
       li.style.setProperty("--shift", (dx > 0 ? 88 : -88) + "px");
       li.classList.add("revealed");
+      buzz(10);
     } else {
       li.classList.remove("revealed");
     }
