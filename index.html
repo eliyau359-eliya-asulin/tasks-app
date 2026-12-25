@@ -373,6 +373,42 @@
     transition: opacity .25s ease, transform .25s ease;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* חלון שמירה קטן מלמטה: עיגול מסתובב ואז וי ירוק עמוק */
+  .save-sheet {
+    position: fixed; bottom: 22px; left: 50%; z-index: 90;
+    transform: translate(-50%, 140%);
+    display: flex; align-items: center; gap: 12px;
+    background: #FFFFFF; color: #0B3D24;
+    padding: 14px 22px; border-radius: 999px;
+    border: 1px solid #BFE6D2;
+    font-size: 16px; font-weight: 700;
+    box-shadow: 0 18px 40px rgba(6, 60, 35, .28);
+    opacity: 0; pointer-events: none;
+    transition: transform .45s cubic-bezier(.22, 1.2, .36, 1), opacity .3s ease;
+  }
+  .save-sheet.show { transform: translate(-50%, 0); opacity: 1; }
+  .save-spinner {
+    width: 30px; height: 30px; flex: none; border-radius: 50%;
+    border: 3.5px solid #CDEEDD; border-top-color: #0B6B3A;
+    animation: save-spin .7s linear infinite;
+  }
+  @keyframes save-spin { to { transform: rotate(360deg); } }
+  .save-check { width: 32px; height: 32px; flex: none; display: none; }
+  .save-sheet.done .save-spinner { display: none; }
+  .save-sheet.done .save-check { display: block; }
+  .save-check circle {
+    fill: none; stroke: #0B6B3A; stroke-width: 3;
+    stroke-dasharray: 100; stroke-dashoffset: 100;
+  }
+  .save-check path {
+    fill: none; stroke: #0B6B3A; stroke-width: 3.5;
+    stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 30; stroke-dashoffset: 30;
+  }
+  .save-sheet.done .save-check circle { animation: save-draw .45s ease forwards; }
+  .save-sheet.done .save-check path { animation: save-draw .35s ease .3s forwards; }
+  @keyframes save-draw { to { stroke-dashoffset: 0; } }
   .empty-icon {
     display: grid; place-items: center;
     width: 64px; height: 64px; margin: 0 auto 14px;
@@ -595,6 +631,14 @@
 </main>
 
 <div id="toast" class="toast" role="status"></div>
+<div id="saveSheet" class="save-sheet" role="status" aria-live="polite">
+  <span class="save-spinner" aria-hidden="true"></span>
+  <svg class="save-check" viewBox="0 0 36 36" aria-hidden="true">
+    <circle cx="18" cy="18" r="15.5"></circle>
+    <path d="M11 18.5 L16 23.5 L25.5 13"></path>
+  </svg>
+  <span id="saveSheetText">שומר…</span>
+</div>
 <div id="drawerOverlay" class="drawer-overlay"></div>
 <nav id="drawer" class="drawer" aria-label="תפריט">
   <h2>תפריט</h2>
@@ -639,7 +683,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     toggleAuth: $("toggleAuth"), authMsg: $("authMsg"),
     taskForm: $("taskForm"), formMsg: $("formMsg"),
     list: $("list"), empty: $("empty"), emptyText: $("emptyText"), logout: $("logout"),
-    toast: $("toast"),
+    toast: $("toast"), saveSheet: $("saveSheet"), saveSheetText: $("saveSheetText"),
     emails: $("emails"), emailsEmpty: $("emailsEmpty"),
     menuBtn: $("menuBtn"), drawer: $("drawer"), drawerOverlay: $("drawerOverlay"),
     openEmails: $("openEmails"), emailsModal: $("emailsModal"), closeEmails: $("closeEmails"),
@@ -882,6 +926,24 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => els.toast.classList.remove("show"), 3000);
   }
+  // חלון שמירה מלמטה: מסתובב בזמן שמירה, וי ירוק עמוק כשנשמר
+  let saveSheetTimer;
+  function showSaveSheet() {
+    clearTimeout(saveSheetTimer);
+    els.saveSheet.classList.remove("done");
+    els.saveSheetText.textContent = "שומר…";
+    els.saveSheet.classList.add("show");
+  }
+  function saveSheetDone() {
+    els.saveSheetText.textContent = "נשמר";
+    els.saveSheet.classList.add("done");
+    clearTimeout(saveSheetTimer);
+    saveSheetTimer = setTimeout(() => els.saveSheet.classList.remove("show", "done"), 1600);
+  }
+  function hideSaveSheet() {
+    clearTimeout(saveSheetTimer);
+    els.saveSheet.classList.remove("show", "done");
+  }
   document.querySelectorAll(".filter-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(".filter-btn").forEach((b) => b.classList.toggle("active", b === btn));
@@ -939,6 +1001,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     const due = new Date();
 
     const saveBtn = els.taskForm.querySelector('button[type="submit"]');
+    showSaveSheet();
     const { error } = await withLoading(saveBtn, async () => {
       const res = await sb.from("tasks").insert({
         title,
@@ -949,6 +1012,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     });
 
     if (error) {
+      hideSaveSheet();
       say(els.formMsg, "השמירה נכשלה: " + error.message, true);
       return;
     }
@@ -956,7 +1020,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_rKFY4jCLIN8cHlKk4YPivw_KFPUAiTu
     els.taskForm.elements.title.value = "";
     syncSaveBtn();
     say(els.formMsg, "");
-    showToast("המשימה נוספה");
+    saveSheetDone();
   });
 
   // ===== סימון, מחיקה =====
