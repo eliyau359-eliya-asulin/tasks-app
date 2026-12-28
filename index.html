@@ -67,6 +67,7 @@ fetch('metrics.json?t='+Date.now()).then(r=>r.json()).then(d=>{
  </div>
  <h2>טלגרם וטיקטוק</h2><div class="grid">
  ${card('טלגרם','tg',d.telegram.subscribers,'מנויים בערוץ')}
+ ${card('טלגרם','tg',d.telegram.views,'צפיות')}
  ${card('טלגרם','tg',d.telegram.posts,'פרסומים')}
  ${card('טיקטוק','tt',d.tiktok.followers,'עוקבים')}
  ${card('טיקטוק','tt',d.tiktok.posts,'פרסומים')}
